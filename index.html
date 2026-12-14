@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FiscalMind">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg">
+<link rel="apple-touch-icon" href="icone.svg">
+<title>FiscalMind — télécommande</title>
+<style>
+  :root { --fond:#0f1115; --carte:#181b22; --bord:#262a33; --texte:#e8eaf0; --doux:#9aa1ad;
+          --vert:#3ecf8e; --rouge:#ef6b6b; --jaune:#f2c14e; --acc:#6c7cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+         background:var(--fond); color:var(--texte);
+         padding:max(16px,env(safe-area-inset-top)) 16px 40px; }
+  main { max-width:460px; margin:0 auto; }
+  h1 { font-size:20px; margin:4px 0 16px; }
+  h2 { font-size:15px; margin:0 0 12px; color:var(--doux); font-weight:600; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px;
+           padding:16px; margin-bottom:14px; }
+  .etat { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:650; }
+  .pastille { width:14px; height:14px; border-radius:50%; background:var(--doux); flex:none; }
+  .on .pastille { background:var(--vert); box-shadow:0 0 12px var(--vert); }
+  .off .pastille { background:var(--rouge); }
+  .attente .pastille { background:var(--jaune); }
+  .petit { color:var(--doux); font-size:13px; margin-top:6px; }
+  .rangee { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  button { font:inherit; border:0; border-radius:10px; padding:13px 8px; cursor:pointer;
+           background:var(--acc); color:white; font-weight:600; }
+  button.second { background:#2a2f3a; color:var(--texte); }
+  button.danger { background:#3a2226; color:#ffb4b4; }
+  button:disabled { opacity:.5; }
+  .plein { width:100%; margin-top:8px; }
+  .jours { display:flex; gap:6px; justify-content:space-between; margin-bottom:12px; }
+  .jours label { flex:1; }
+  .jours input { display:none; }
+  .jours span { display:block; text-align:center; padding:9px 0; border-radius:9px;
+                background:#2a2f3a; color:var(--doux); font-weight:600; }
+  .jours input:checked + span { background:var(--acc); color:white; }
+  .heures { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+  .heures input { flex:1; font:inherit; padding:10px; border-radius:9px; border:1px solid var(--bord);
+                  background:#11141a; color:var(--texte); }
+  .bascule { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  input[type=checkbox].sw { width:46px; height:26px; accent-color:var(--acc); }
+  textarea, input[type=text], input[type=url] { width:100%; font:inherit; padding:10px; border-radius:9px;
+           border:1px solid var(--bord); background:#11141a; color:var(--texte); margin:6px 0 10px; }
+  a { color:#9fb0ff; }
+  .msg { min-height:20px; font-size:14px; margin-top:10px; color:var(--jaune); }
+  .cache { display:none; }
+  ol { padding-left:20px; color:var(--doux); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>FiscalMind — télécommande</h1>
+
+  <section id="config" class="carte cache">
+    <h2>Première utilisation</h2>
+    <label>Clé d'accès GitHub (commence par <code>github_pat_</code>)</label>
+    <input type="text" id="cle" autocomplete="off" spellcheck="false">
+    <label>Adresse du site FiscalMind</label>
+    <input type="url" id="site" placeholder="https://…app.github.dev">
+    <button class="plein" id="enregistrerConfig">Enregistrer sur ce téléphone</button>
+    <p class="petit">Ces deux informations restent sur ce téléphone, nulle part ailleurs.</p>
+  </section>
+
+  <section id="app" class="cache">
+    <div class="carte">
+      <div id="etat" class="etat attente"><span class="pastille"></span><span id="etatTexte">…</span></div>
+      <div class="petit" id="raison"></div>
+      <div class="petit" id="verif"></div>
+      <a id="lienSite" class="petit" target="_blank" rel="noopener" style="display:block;margin-top:10px">Ouvrir FiscalMind</a>
+    </div>
+
+    <div class="carte">
+      <h2>Allumer maintenant</h2>
+      <div class="rangee">
+        <button data-heures="1">1 h</button>
+        <button data-heures="3">3 h</button>
+        <button data-heures="8">8 h</button>
+      </div>
+      <button class="danger plein" id="eteindre">Éteindre jusqu'à minuit</button>
+      <button class="second plein" id="annuler">Revenir à la plage horaire</button>
+      <div class="petit">Le démarrage prend 3 à 8 minutes.</div>
+    </div>
+
+    <div class="carte">
+      <h2>Plage horaire</h2>
+      <div class="bascule"><span>Allumer automatiquement</span><input type="checkbox" class="sw" id="plageActive"></div>
+      <div class="jours" id="jours"></div>
+      <div class="heures">
+        <input type="time" id="debut"> <span>→</span> <input type="time" id="fin">
+      </div>
+      <div class="petit" id="fuseau"></div>
+      <div class="petit" id="credit"></div>
+      <button class="plein" id="enregistrerPlage">Enregistrer la plage</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <p class="petit"><a href="#" id="oublier">Changer la clé ou l'adresse</a></p>
+  </section>
+</main>
+
+<script>
+const DEPOT = "Skan256/fiscalmind-telecommande";
+const API = "https://api.github.com/repos/" + DEPOT;
+const JOURS = ["L","M","M","J","V","S","D"];
+const fuseauLocal = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const $ = id => document.getElementById(id);
+let reglages = null, shaReglages = null;
+
+const cle = () => localStorage.getItem("fm_cle");
+const entetes = () => ({ "Authorization": "Bearer " + cle(), "Accept": "application/vnd.github+json" });
+
+function b64(texte) { return btoa(String.fromCharCode(...new TextEncoder().encode(texte))); }
+function deb64(b) { return new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0))); }
+
+async function lire(chemin) {
+  const r = await fetch(`${API}/contents/${chemin}?ref=main&t=${Date.now()}`, { headers: entetes(), cache: "no-store" });
+  if (r.status === 401) throw new Error("Clé refusée par GitHub : vérifiez-la.");
+  if (!r.ok) throw new Error(`Lecture de ${chemin} impossible (${r.status})`);
+  const j = await r.json();
+  return { contenu: JSON.parse(deb64(j.content)), sha: j.sha };
+}
+
+async function ecrireReglages(message) {
+  for (let essai = 0; essai < 2; essai++) {
+    const r = await fetch(`${API}/contents/reglages.json`, {
+      method: "PUT", headers: entetes(),
+      body: JSON.stringify({ message, branch: "main", sha: shaReglages,
+                             content: b64(JSON.stringify(reglages, null, 2) + "\n") })
+    });
+    if (r.ok) { shaReglages = (await r.json()).content.sha; return; }
+    if (r.status === 409 && essai === 0) { shaReglages = (await lire("reglages.json")).sha; continue; }
+    throw new Error(`Enregistrement refusé (${r.status})`);
+  }
+}
+
+function dire(t) { $("msg").textContent = t; }
+
+function heureLocale(iso) {
+  return new Date(iso).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+async function rafraichir() {
+  try {
+    const [r, s, runs] = await Promise.all([
+      lire("reglages.json"),
+      lire("statut.json").catch(() => null),
+      fetch(`${API}/actions/runs?per_page=1`, { headers: entetes(), cache: "no-store" }).then(x => x.json()).catch(() => null)
+    ]);
+    reglages = r.contenu; shaReglages = r.sha;
+    afficherPlage();
+    const st = s && s.contenu;
+    const etat = $("etat");
+    const enCours = runs && runs.workflow_runs && runs.workflow_runs[0] &&
+                    runs.workflow_runs[0].status !== "completed";
+    if (!st) { etat.className = "etat attente"; $("etatTexte").textContent = "Pas encore de statut"; }
+    else if (st.resultat === "en ligne") { etat.className = "etat on"; $("etatTexte").textContent = "En ligne"; }
+    else if (st.voulu === "eteint") { etat.className = "etat off"; $("etatTexte").textContent = "Éteint"; }
+    else { etat.className = "etat attente"; $("etatTexte").textContent = st.resultat; }
+    if (enCours) { etat.className = "etat attente"; $("etatTexte").textContent += " — pilote en cours…"; }
+    $("raison").textContent = st ? st.raison : "";
+    const run = runs && runs.workflow_runs && runs.workflow_runs[0];
+    $("verif").textContent = run ? "Dernier passage du pilote : " + heureLocale(run.updated_at) : "";
+  } catch (e) { dire(e.message); }
+}
+
+function afficherPlage() {
+  const p = reglages.plage || { active: false, jours: [1,2,3,4,5], debut: "09:00", fin: "18:00" };
+  $("plageActive").checked = !!p.active;
+  $("debut").value = p.debut; $("fin").value = p.fin;
+  $("jours").innerHTML = JOURS.map((l, i) =>
+    `<label><input type="checkbox" value="${i+1}" ${p.jours.includes(i+1) ? "checked" : ""}><span>${l}</span></label>`).join("");
+  $("fuseau").textContent = "Heures de ce téléphone : " + fuseauLocal;
+  majCredit();
+}
+
+function majCredit() {
+  const jours = [...$("jours").querySelectorAll("input:checked")].length;
+  const [hd, md] = ($("debut").value || "09:00").split(":").map(Number);
+  const [hf, mf] = ($("fin").value || "18:00").split(":").map(Number);
+  let h = (hf * 60 + mf - hd * 60 - md) / 60; if (h <= 0) h += 24;
+  const parMois = $("plageActive").checked ? h * jours * 4.35 * 4 : 0;
+  $("credit").textContent = `Consommation estimée : ${Math.round(parMois)} heures-cœur / mois sur 120 gratuites` +
+    (parMois > 120 ? " — trop : le crédit sera épuisé avant la fin du mois." : ".");
+}
+
+async function changer(maj, message) {
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  dire("Envoi…");
+  try {
+    const frais = await lire("reglages.json"); reglages = frais.contenu; shaReglages = frais.sha;
+    maj(reglages);
+    await ecrireReglages(message);
+    dire("C'est noté. Le pilote s'en occupe dans la minute ; l'état se met à jour tout seul.");
+    setTimeout(rafraichir, 4000);
+  } catch (e) { dire(e.message); }
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+}
+
+document.querySelectorAll("[data-heures]").forEach(b => b.onclick = () => {
+  const h = Number(b.dataset.heures);
+  const fin = new Date(Date.now() + h * 3600e3).toISOString().replace(/\.\d+Z$/, "Z");
+  changer(r => { r.forcage = { etat: "allume", jusqua: fin }; }, `Allumer ${h} h`);
+});
+$("eteindre").onclick = () => {
+  const minuit = new Date(); minuit.setHours(24, 0, 0, 0);
+  changer(r => { r.forcage = { etat: "eteint", jusqua: minuit.toISOString().replace(/\.\d+Z$/, "Z") }; }, "Éteindre jusqu'à minuit");
+};
+$("annuler").onclick = () => changer(r => { r.forcage = null; }, "Revenir à la plage");
+$("enregistrerPlage").onclick = () => changer(r => {
+  r.fuseau = fuseauLocal;
+  r.plage = { active: $("plageActive").checked, debut: $("debut").value, fin: $("fin").value,
+              jours: [...$("jours").querySelectorAll("input:checked")].map(i => Number(i.value)) };
+}, "Modifier la plage");
+["debut", "fin", "plageActive"].forEach(id => $(id).addEventListener("input", majCredit));
+$("jours").addEventListener("change", majCredit);
+
+$("enregistrerConfig").onclick = () => {
+  const c = $("cle").value.trim(), s = $("site").value.trim();
+  if (!c) return;
+  localStorage.setItem("fm_cle", c);
+  if (s) localStorage.setItem("fm_site", s);
+  demarrer();
+};
+$("oublier").onclick = e => { e.preventDefault(); localStorage.removeItem("fm_cle"); demarrer(); };
+
+function demarrer() {
+  const ok = !!cle();
+  $("config").classList.toggle("cache", ok);
+  $("app").classList.toggle("cache", !ok);
+  $("site").value = localStorage.getItem("fm_site") || "";
+  const site = localStorage.getItem("fm_site");
+  $("lienSite").href = site || "#"; $("lienSite").style.display = site ? "block" : "none";
+  if (ok) { rafraichir(); }
+}
+setInterval(() => { if (cle() && !document.hidden) rafraichir(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && cle()) rafraichir(); });
+demarrer();
+</script>
+</body>
+</html>
