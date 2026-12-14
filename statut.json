@@ -1,6 +1,6 @@
 {
-  "voulu": "allume",
-  "raison": "dans la plage 09:00–18:00 (Africa/Tunis)",
-  "resultat": "en ligne",
-  "verifie_le": "2026-12-14T13:48:27+00:00"
+  "voulu": "eteint",
+  "raison": "éteint à la demande jusqu'à 2026-12-14T14:08:48Z",
+  "resultat": "éteint par le pilote",
+  "verifie_le": "2026-12-14T13:48:59+00:00"
 }
