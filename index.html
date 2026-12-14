@@ -3,107 +3,179 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#0b0f17">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FiscalMind">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icone.svg">
-<link rel="apple-touch-icon" href="icone.svg">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <title>FiscalMind — télécommande</title>
 <style>
-  :root { --fond:#0f1115; --carte:#181b22; --bord:#262a33; --texte:#e8eaf0; --doux:#9aa1ad;
-          --vert:#3ecf8e; --rouge:#ef6b6b; --jaune:#f2c14e; --acc:#6c7cff; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-         background:var(--fond); color:var(--texte);
-         padding:max(16px,env(safe-area-inset-top)) 16px 40px; }
-  main { max-width:460px; margin:0 auto; }
-  h1 { font-size:20px; margin:4px 0 16px; }
-  h2 { font-size:15px; margin:0 0 12px; color:var(--doux); font-weight:600; }
-  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px;
-           padding:16px; margin-bottom:14px; }
-  .etat { display:flex; align-items:center; gap:12px; font-size:20px; font-weight:650; }
-  .pastille { width:14px; height:14px; border-radius:50%; background:var(--doux); flex:none; }
-  .on .pastille { background:var(--vert); box-shadow:0 0 12px var(--vert); }
-  .off .pastille { background:var(--rouge); }
-  .attente .pastille { background:var(--jaune); }
-  .petit { color:var(--doux); font-size:13px; margin-top:6px; }
-  .rangee { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  button { font:inherit; border:0; border-radius:10px; padding:13px 8px; cursor:pointer;
-           background:var(--acc); color:white; font-weight:600; }
-  button.second { background:#2a2f3a; color:var(--texte); }
-  button.danger { background:#3a2226; color:#ffb4b4; }
-  button:disabled { opacity:.5; }
-  .plein { width:100%; margin-top:8px; }
-  .jours { display:flex; gap:6px; justify-content:space-between; margin-bottom:12px; }
-  .jours label { flex:1; }
+  :root {
+    --fond:#0b0f17; --carte:#121826; --carte2:#172033; --bord:#1f2a3f;
+    --texte:#eef2f8; --doux:#8c97ab; --vert:#22c07a; --vert-f:#0f3d2a;
+    --rouge:#f26d6d; --rouge-f:#3a1b22; --ambre:#f5b942; --ambre-f:#3b2f14;
+    --bleu:#2f6fed; --marine:#1b3a6b;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--fond); }
+  body { margin:0; color:var(--texte);
+         font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Segoe UI,Roboto,sans-serif;
+         padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px); }
+  main { max-width:440px; margin:0 auto; }
+
+  header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  header img { width:42px; height:42px; border-radius:50%; background:#fff; padding:2px; }
+  header .titre { font-weight:700; font-size:19px; letter-spacing:-.2px; }
+  header .sous { color:var(--doux); font-size:13px; }
+
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:20px;
+           padding:18px; margin-bottom:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--doux);
+       margin:0 0 12px; font-weight:600; }
+
+  /* --- Bloc principal --- */
+  .heros { text-align:center; padding:26px 18px 20px;
+           background:radial-gradient(120% 90% at 50% 0%, var(--carte2), var(--carte)); }
+  .bouton-marche { width:132px; height:132px; border-radius:50%; border:0; cursor:pointer;
+                   display:grid; place-items:center; margin:0 auto 16px; position:relative;
+                   background:#1b2234; color:var(--doux); transition:transform .15s, box-shadow .3s; }
+  .bouton-marche:active { transform:scale(.96); }
+  .bouton-marche svg { width:56px; height:56px; }
+  .on  .bouton-marche { background:var(--vert-f); color:var(--vert);
+                        box-shadow:0 0 0 8px rgba(34,192,122,.10), 0 0 40px rgba(34,192,122,.35); }
+  .off .bouton-marche { background:var(--rouge-f); color:var(--rouge);
+                        box-shadow:0 0 0 8px rgba(242,109,109,.08); }
+  .attente .bouton-marche, .probleme .bouton-marche { background:var(--ambre-f); color:var(--ambre); }
+  .attente .bouton-marche::after { content:""; position:absolute; inset:-6px; border-radius:50%;
+           border:3px solid transparent; border-top-color:var(--ambre); animation:tour 1.1s linear infinite; }
+  @keyframes tour { to { transform:rotate(360deg); } }
+  .etat-titre { font-size:26px; font-weight:750; letter-spacing:-.4px; }
+  .etat-sous { color:var(--doux); font-size:14px; margin-top:4px; min-height:20px; }
+  .ouvrir { display:none; margin-top:16px; padding:13px; border-radius:14px; font-weight:650;
+            background:var(--bleu); color:#fff; text-decoration:none; }
+  .on .ouvrir { display:block; }
+  details.erreur { margin-top:12px; text-align:left; font-size:13px; color:var(--doux); }
+  details.erreur summary { cursor:pointer; color:var(--ambre); }
+  details.erreur pre { white-space:pre-wrap; word-break:break-word; margin:8px 0 0; }
+
+  /* --- Boutons --- */
+  .rangee { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  button { font:inherit; border:0; border-radius:14px; padding:14px 8px; cursor:pointer;
+           font-weight:650; color:var(--texte); background:var(--carte2); border:1px solid var(--bord); }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.45; }
+  .duree { display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .duree b { font-size:20px; }
+  .duree small { color:var(--doux); font-weight:500; font-size:12px; }
+  .lien { width:100%; margin-top:10px; background:transparent; color:var(--doux);
+          font-weight:550; border:1px dashed var(--bord); }
+  .rouge { width:100%; margin-top:10px; background:var(--rouge-f); color:#ffb3b3; border-color:#4a2530; }
+
+  /* --- Plage --- */
+  .ligne { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .interrupteur { position:relative; width:52px; height:32px; flex:none; }
+  .interrupteur input { opacity:0; width:0; height:0; }
+  .interrupteur span { position:absolute; inset:0; border-radius:20px; background:#2a3247; transition:.2s; }
+  .interrupteur span::after { content:""; position:absolute; width:26px; height:26px; left:3px; top:3px;
+                              border-radius:50%; background:#fff; transition:.2s; }
+  .interrupteur input:checked + span { background:var(--vert); }
+  .interrupteur input:checked + span::after { transform:translateX(20px); }
+  .jours { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:14px; }
   .jours input { display:none; }
-  .jours span { display:block; text-align:center; padding:9px 0; border-radius:9px;
-                background:#2a2f3a; color:var(--doux); font-weight:600; }
-  .jours input:checked + span { background:var(--acc); color:white; }
-  .heures { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
-  .heures input { flex:1; font:inherit; padding:10px; border-radius:9px; border:1px solid var(--bord);
-                  background:#11141a; color:var(--texte); }
-  .bascule { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  input[type=checkbox].sw { width:46px; height:26px; accent-color:var(--acc); }
-  textarea, input[type=text], input[type=url] { width:100%; font:inherit; padding:10px; border-radius:9px;
-           border:1px solid var(--bord); background:#11141a; color:var(--texte); margin:6px 0 10px; }
-  a { color:#9fb0ff; }
-  .msg { min-height:20px; font-size:14px; margin-top:10px; color:var(--jaune); }
-  .cache { display:none; }
-  ol { padding-left:20px; color:var(--doux); font-size:14px; }
+  .jours span { display:grid; place-items:center; height:40px; border-radius:12px; font-weight:650;
+                background:var(--carte2); color:var(--doux); border:1px solid var(--bord); }
+  .jours input:checked + span { background:var(--marine); color:#fff; border-color:#2e5597; }
+  .heures { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; margin-bottom:12px; }
+  .heures label { font-size:12px; color:var(--doux); display:block; margin-bottom:4px; }
+  .heures input { width:100%; font:inherit; font-size:18px; font-weight:650; text-align:center; padding:10px;
+                  border-radius:12px; border:1px solid var(--bord); background:#0e1422; color:var(--texte); }
+  .fleche { color:var(--doux); padding-top:18px; }
+  .jauge { height:8px; border-radius:6px; background:#0e1422; overflow:hidden; margin:6px 0 6px; }
+  .jauge div { height:100%; background:var(--vert); border-radius:6px; transition:width .3s; }
+  .jauge.trop div { background:var(--rouge); }
+  .note { color:var(--doux); font-size:13px; }
+  .principal { width:100%; margin-top:14px; background:var(--bleu); border-color:var(--bleu); color:#fff; }
+
+  /* --- Configuration --- */
+  label.champ { display:block; font-size:14px; color:var(--doux); margin-bottom:6px; }
+  input.champ { width:100%; font:inherit; padding:13px; border-radius:12px; border:1px solid var(--bord);
+                background:#0e1422; color:var(--texte); margin-bottom:14px; }
+
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px);
+           transform:translate(-50%, 140%); transition:transform .3s; max-width:92%;
+           background:#e8edf6; color:#0b0f17; padding:12px 16px; border-radius:14px;
+           font-size:14px; font-weight:550; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .toast.visible { transform:translate(-50%, 0); }
+  .pied { text-align:center; margin-top:8px; }
+  .pied a { color:var(--doux); font-size:13px; }
+  .cache { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>FiscalMind — télécommande</h1>
+  <header>
+    <img src="embleme.png" alt="">
+    <div><div class="titre">FiscalMind</div><div class="sous">Télécommande du site</div></div>
+  </header>
 
   <section id="config" class="carte cache">
     <h2>Première utilisation</h2>
-    <label>Clé d'accès GitHub (commence par <code>github_pat_</code>)</label>
-    <input type="text" id="cle" autocomplete="off" spellcheck="false">
-    <label>Adresse du site FiscalMind</label>
-    <input type="url" id="site" placeholder="https://…app.github.dev">
-    <button class="plein" id="enregistrerConfig">Enregistrer sur ce téléphone</button>
-    <p class="petit">Ces deux informations restent sur ce téléphone, nulle part ailleurs.</p>
+    <label class="champ" for="cle">Clé d'accès GitHub (commence par github_pat_)</label>
+    <input class="champ" type="text" id="cle" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="champ" for="site">Adresse du site FiscalMind</label>
+    <input class="champ" type="url" id="site" placeholder="https://…app.github.dev" autocapitalize="off">
+    <button class="principal" id="enregistrerConfig">Enregistrer sur ce téléphone</button>
+    <p class="note">Ces informations restent uniquement sur ce téléphone.</p>
   </section>
 
   <section id="app" class="cache">
-    <div class="carte">
-      <div id="etat" class="etat attente"><span class="pastille"></span><span id="etatTexte">…</span></div>
-      <div class="petit" id="raison"></div>
-      <div class="petit" id="verif"></div>
-      <a id="lienSite" class="petit" target="_blank" rel="noopener" style="display:block;margin-top:10px">Ouvrir FiscalMind</a>
+    <div class="carte heros attente" id="heros">
+      <button class="bouton-marche" id="marche" aria-label="Allumer ou éteindre">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>
+        </svg>
+      </button>
+      <div class="etat-titre" id="etatTitre">Chargement…</div>
+      <div class="etat-sous" id="etatSous"></div>
+      <a class="ouvrir" id="ouvrir" target="_blank" rel="noopener">Ouvrir FiscalMind ↗</a>
+      <details class="erreur cache" id="erreur"><summary>Détail du problème</summary><pre id="erreurTexte"></pre></details>
     </div>
 
     <div class="carte">
-      <h2>Allumer maintenant</h2>
+      <h2>Allumer pour</h2>
       <div class="rangee">
-        <button data-heures="1">1 h</button>
-        <button data-heures="3">3 h</button>
-        <button data-heures="8">8 h</button>
+        <button class="duree" data-heures="1"><b>1 h</b><small>rapide</small></button>
+        <button class="duree" data-heures="3"><b>3 h</b><small>démo</small></button>
+        <button class="duree" data-heures="8"><b>8 h</b><small>journée</small></button>
       </div>
-      <button class="danger plein" id="eteindre">Éteindre jusqu'à minuit</button>
-      <button class="second plein" id="annuler">Revenir à la plage horaire</button>
-      <div class="petit">Le démarrage prend 3 à 8 minutes.</div>
+      <button class="rouge" id="eteindre">Éteindre jusqu'à minuit</button>
+      <button class="lien" id="annuler">Revenir à la plage horaire</button>
     </div>
 
     <div class="carte">
-      <h2>Plage horaire</h2>
-      <div class="bascule"><span>Allumer automatiquement</span><input type="checkbox" class="sw" id="plageActive"></div>
+      <h2>Plage horaire automatique</h2>
+      <div class="ligne"><span>Allumer automatiquement</span>
+        <label class="interrupteur"><input type="checkbox" id="plageActive"><span></span></label></div>
       <div class="jours" id="jours"></div>
       <div class="heures">
-        <input type="time" id="debut"> <span>→</span> <input type="time" id="fin">
+        <div><label for="debut">De</label><input type="time" id="debut"></div>
+        <div class="fleche">→</div>
+        <div><label for="fin">À</label><input type="time" id="fin"></div>
       </div>
-      <div class="petit" id="fuseau"></div>
-      <div class="petit" id="credit"></div>
-      <button class="plein" id="enregistrerPlage">Enregistrer la plage</button>
+      <div class="note" id="credit"></div>
+      <div class="jauge" id="jauge"><div></div></div>
+      <div class="note" id="fuseau"></div>
+      <button class="principal" id="enregistrerPlage">Enregistrer la plage</button>
     </div>
 
-    <div class="msg" id="msg"></div>
-    <p class="petit"><a href="#" id="oublier">Changer la clé ou l'adresse</a></p>
+    <div class="note pied" id="verif"></div>
+    <div class="pied"><a href="#" id="oublier">Changer la clé ou l'adresse</a></div>
   </section>
 </main>
+<div class="toast" id="toast"></div>
 
 <script>
 const DEPOT = "Skan256/fiscalmind-telecommande";
@@ -111,18 +183,23 @@ const API = "https://api.github.com/repos/" + DEPOT;
 const JOURS = ["L","M","M","J","V","S","D"];
 const fuseauLocal = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const $ = id => document.getElementById(id);
-let reglages = null, shaReglages = null;
+let reglages = null, shaReglages = null, etatActuel = "attente";
 
 const cle = () => localStorage.getItem("fm_cle");
 const entetes = () => ({ "Authorization": "Bearer " + cle(), "Accept": "application/vnd.github+json" });
+const b64 = t => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+const deb64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
 
-function b64(texte) { return btoa(String.fromCharCode(...new TextEncoder().encode(texte))); }
-function deb64(b) { return new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0))); }
+let minuteur;
+function toast(t) {
+  const el = $("toast"); el.textContent = t; el.classList.add("visible");
+  clearTimeout(minuteur); minuteur = setTimeout(() => el.classList.remove("visible"), 4500);
+}
 
 async function lire(chemin) {
   const r = await fetch(`${API}/contents/${chemin}?ref=main&t=${Date.now()}`, { headers: entetes(), cache: "no-store" });
   if (r.status === 401) throw new Error("Clé refusée par GitHub : vérifiez-la.");
-  if (!r.ok) throw new Error(`Lecture de ${chemin} impossible (${r.status})`);
+  if (!r.ok) throw new Error(`Lecture impossible (${r.status})`);
   const j = await r.json();
   return { contenu: JSON.parse(deb64(j.content)), sha: j.sha };
 }
@@ -140,10 +217,33 @@ async function ecrireReglages(message) {
   }
 }
 
-function dire(t) { $("msg").textContent = t; }
+const heure = iso => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const jourHeure = iso => new Date(iso).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" });
 
-function heureLocale(iso) {
-  return new Date(iso).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+function sousTitre() {
+  const f = reglages && reglages.forcage;
+  if (f && f.jusqua && new Date(f.jusqua) > new Date())
+    return (f.etat === "allume" ? "Allumé à la demande jusqu'à " : "Éteint à la demande jusqu'à ") + heure(f.jusqua);
+  const p = reglages && reglages.plage;
+  if (p && p.active) return `Plage automatique ${p.debut} – ${p.fin}`;
+  return "Aucune plage automatique";
+}
+
+function afficherEtat(st, pilotage) {
+  const h = $("heros");
+  let classe, titre;
+  if (pilotage) { classe = "attente"; titre = st && st.voulu === "eteint" ? "Extinction…" : "Démarrage…"; }
+  else if (!st) { classe = "attente"; titre = "En attente"; }
+  else if (st.resultat === "en ligne") { classe = "on"; titre = "En ligne"; }
+  else if (st.voulu === "eteint" && !st.resultat.startsWith("erreur")) { classe = "off"; titre = "Éteint"; }
+  else { classe = "probleme"; titre = "Problème"; }
+  etatActuel = classe;
+  h.className = "carte heros " + classe;
+  $("etatTitre").textContent = titre;
+  $("etatSous").textContent = pilotage ? "Patientez, ça prend 3 à 8 minutes." : sousTitre();
+  const pb = classe === "probleme";
+  $("erreur").classList.toggle("cache", !pb);
+  if (pb) $("erreurTexte").textContent = st.resultat;
 }
 
 async function rafraichir() {
@@ -151,23 +251,15 @@ async function rafraichir() {
     const [r, s, runs] = await Promise.all([
       lire("reglages.json"),
       lire("statut.json").catch(() => null),
-      fetch(`${API}/actions/runs?per_page=1`, { headers: entetes(), cache: "no-store" }).then(x => x.json()).catch(() => null)
+      fetch(`${API}/actions/workflows/pilote.yml/runs?per_page=1`, { headers: entetes(), cache: "no-store" })
+        .then(x => x.json()).catch(() => null)
     ]);
     reglages = r.contenu; shaReglages = r.sha;
-    afficherPlage();
-    const st = s && s.contenu;
-    const etat = $("etat");
-    const enCours = runs && runs.workflow_runs && runs.workflow_runs[0] &&
-                    runs.workflow_runs[0].status !== "completed";
-    if (!st) { etat.className = "etat attente"; $("etatTexte").textContent = "Pas encore de statut"; }
-    else if (st.resultat === "en ligne") { etat.className = "etat on"; $("etatTexte").textContent = "En ligne"; }
-    else if (st.voulu === "eteint") { etat.className = "etat off"; $("etatTexte").textContent = "Éteint"; }
-    else { etat.className = "etat attente"; $("etatTexte").textContent = st.resultat; }
-    if (enCours) { etat.className = "etat attente"; $("etatTexte").textContent += " — pilote en cours…"; }
-    $("raison").textContent = st ? st.raison : "";
+    if (!document.activeElement || !document.activeElement.closest(".heures, .jours, .interrupteur")) afficherPlage();
     const run = runs && runs.workflow_runs && runs.workflow_runs[0];
-    $("verif").textContent = run ? "Dernier passage du pilote : " + heureLocale(run.updated_at) : "";
-  } catch (e) { dire(e.message); }
+    afficherEtat(s && s.contenu, run && run.status !== "completed");
+    $("verif").textContent = run ? "Dernière vérification : " + jourHeure(run.updated_at) : "";
+  } catch (e) { toast(e.message); }
 }
 
 function afficherPlage() {
@@ -176,54 +268,61 @@ function afficherPlage() {
   $("debut").value = p.debut; $("fin").value = p.fin;
   $("jours").innerHTML = JOURS.map((l, i) =>
     `<label><input type="checkbox" value="${i+1}" ${p.jours.includes(i+1) ? "checked" : ""}><span>${l}</span></label>`).join("");
-  $("fuseau").textContent = "Heures de ce téléphone : " + fuseauLocal;
+  $("fuseau").textContent = "Heures de ce téléphone (" + fuseauLocal + ")";
   majCredit();
 }
 
 function majCredit() {
-  const jours = [...$("jours").querySelectorAll("input:checked")].length;
+  const jours = $("jours").querySelectorAll("input:checked").length;
   const [hd, md] = ($("debut").value || "09:00").split(":").map(Number);
   const [hf, mf] = ($("fin").value || "18:00").split(":").map(Number);
   let h = (hf * 60 + mf - hd * 60 - md) / 60; if (h <= 0) h += 24;
-  const parMois = $("plageActive").checked ? h * jours * 4.35 * 4 : 0;
-  $("credit").textContent = `Consommation estimée : ${Math.round(parMois)} heures-cœur / mois sur 120 gratuites` +
-    (parMois > 120 ? " — trop : le crédit sera épuisé avant la fin du mois." : ".");
+  const parMois = $("plageActive").checked ? Math.round(h * jours * 4.35 * 4) : 0;
+  $("credit").textContent = `Crédit gratuit utilisé : ${parMois} / 120 heures-cœur par mois`;
+  $("jauge").classList.toggle("trop", parMois > 120);
+  $("jauge").firstElementChild.style.width = Math.min(100, parMois / 120 * 100) + "%";
+  if (parMois > 120) $("credit").textContent += " — dépassé, réduisez la plage";
 }
 
-async function changer(maj, message) {
+async function changer(maj, message, annonce) {
   document.querySelectorAll("button").forEach(b => b.disabled = true);
-  dire("Envoi…");
   try {
     const frais = await lire("reglages.json"); reglages = frais.contenu; shaReglages = frais.sha;
     maj(reglages);
     await ecrireReglages(message);
-    dire("C'est noté. Le pilote s'en occupe dans la minute ; l'état se met à jour tout seul.");
-    setTimeout(rafraichir, 4000);
-  } catch (e) { dire(e.message); }
+    toast(annonce);
+    afficherEtat({ voulu: message.startsWith("Éteindre") ? "eteint" : "allume" }, true);
+    setTimeout(rafraichir, 6000);
+  } catch (e) { toast(e.message); }
   document.querySelectorAll("button").forEach(b => b.disabled = false);
 }
 
-document.querySelectorAll("[data-heures]").forEach(b => b.onclick = () => {
-  const h = Number(b.dataset.heures);
-  const fin = new Date(Date.now() + h * 3600e3).toISOString().replace(/\.\d+Z$/, "Z");
-  changer(r => { r.forcage = { etat: "allume", jusqua: fin }; }, `Allumer ${h} h`);
-});
-$("eteindre").onclick = () => {
+const iso = d => d.toISOString().replace(/\.\d+Z$/, "Z");
+function allumerPour(h) {
+  changer(r => { r.forcage = { etat: "allume", jusqua: iso(new Date(Date.now() + h * 3600e3)) }; },
+          `Allumer ${h} h`, `Allumage demandé pour ${h} h`);
+}
+function eteindre() {
   const minuit = new Date(); minuit.setHours(24, 0, 0, 0);
-  changer(r => { r.forcage = { etat: "eteint", jusqua: minuit.toISOString().replace(/\.\d+Z$/, "Z") }; }, "Éteindre jusqu'à minuit");
-};
-$("annuler").onclick = () => changer(r => { r.forcage = null; }, "Revenir à la plage");
+  changer(r => { r.forcage = { etat: "eteint", jusqua: iso(minuit) }; },
+          "Éteindre jusqu'à minuit", "Extinction demandée");
+}
+
+document.querySelectorAll("[data-heures]").forEach(b => b.onclick = () => allumerPour(Number(b.dataset.heures)));
+$("eteindre").onclick = eteindre;
+$("marche").onclick = () => etatActuel === "on" ? eteindre() : allumerPour(3);
+$("annuler").onclick = () => changer(r => { r.forcage = null; }, "Revenir à la plage", "Retour à la plage horaire");
 $("enregistrerPlage").onclick = () => changer(r => {
   r.fuseau = fuseauLocal;
   r.plage = { active: $("plageActive").checked, debut: $("debut").value, fin: $("fin").value,
               jours: [...$("jours").querySelectorAll("input:checked")].map(i => Number(i.value)) };
-}, "Modifier la plage");
+}, "Modifier la plage", "Plage enregistrée");
 ["debut", "fin", "plageActive"].forEach(id => $(id).addEventListener("input", majCredit));
 $("jours").addEventListener("change", majCredit);
 
 $("enregistrerConfig").onclick = () => {
   const c = $("cle").value.trim(), s = $("site").value.trim();
-  if (!c) return;
+  if (!c) return toast("Collez d'abord la clé.");
   localStorage.setItem("fm_cle", c);
   if (s) localStorage.setItem("fm_site", s);
   demarrer();
@@ -234,12 +333,12 @@ function demarrer() {
   const ok = !!cle();
   $("config").classList.toggle("cache", ok);
   $("app").classList.toggle("cache", !ok);
-  $("site").value = localStorage.getItem("fm_site") || "";
-  const site = localStorage.getItem("fm_site");
-  $("lienSite").href = site || "#"; $("lienSite").style.display = site ? "block" : "none";
-  if (ok) { rafraichir(); }
+  const site = localStorage.getItem("fm_site") || "";
+  $("site").value = site;
+  $("ouvrir").href = site || "#";
+  if (ok) rafraichir();
 }
-setInterval(() => { if (cle() && !document.hidden) rafraichir(); }, 20000);
+setInterval(() => { if (cle() && !document.hidden) rafraichir(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cle()) rafraichir(); });
 demarrer();
 </script>
