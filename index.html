@@ -105,10 +105,10 @@
                 background:#0e1422; color:var(--texte); margin-bottom:14px; }
 
   .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px);
-           transform:translate(-50%, 140%); transition:transform .3s; max-width:92%;
+           transform:translate(-50%, 140%); transition:transform .3s, opacity .3s; opacity:0; pointer-events:none; max-width:92%;
            background:#e8edf6; color:#0b0f17; padding:12px 16px; border-radius:14px;
            font-size:14px; font-weight:550; box-shadow:0 10px 30px rgba(0,0,0,.4); }
-  .toast.visible { transform:translate(-50%, 0); }
+  .toast.visible { transform:translate(-50%, 0); opacity:1; }
   .pied { text-align:center; margin-top:8px; }
   .pied a { color:var(--doux); font-size:13px; }
   .cache { display:none !important; }
