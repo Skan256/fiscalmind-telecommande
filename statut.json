@@ -1,6 +1,6 @@
 {
   "voulu": "allume",
   "raison": "dans la plage 09:00–18:00 (Africa/Tunis)",
-  "resultat": "erreur : gh api user/codespaces/fiscalmind-demo-q79w6xpr4rvhxpw6 --jq… : gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:\n  env:\n    GH_TOKEN: ${{ github.token }}",
-  "verifie_le": "2026-12-14T13:39:56+00:00"
+  "resultat": "en ligne",
+  "verifie_le": "2026-12-14T13:48:27+00:00"
 }
