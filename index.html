@@ -240,7 +240,7 @@ function afficherEtat(st, pilotage) {
   etatActuel = classe;
   h.className = "carte heros " + classe;
   $("etatTitre").textContent = titre;
-  $("etatSous").textContent = pilotage ? "Patientez, ça prend 3 à 8 minutes." : sousTitre();
+  $("etatSous").textContent = pilotage ? "Patientez, ça prend 5 à 10 minutes." : sousTitre();
   const pb = classe === "probleme";
   $("erreur").classList.toggle("cache", !pb);
   if (pb) $("erreurTexte").textContent = st.resultat;
