@@ -1,8 +1,8 @@
 {
   "voulu": "eteint",
   "raison": "éteint à la demande jusqu'à 2026-12-14T23:00:00Z",
-  "resultat": "éteint par le pilote",
-  "verifie_le": "2026-12-14T14:29:56Z",
+  "resultat": "éteint",
+  "verifie_le": "2026-12-14T14:30:37Z",
   "credit": {
     "mois": "2026-12",
     "heures_coeur": 5.81,
