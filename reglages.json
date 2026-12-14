@@ -1,6 +1,6 @@
 {
   "fuseau": "Africa/Tunis",
-  "plages_actives": true,
+  "plages_actives": false,
   "plages": [
     {
       "jours": [
