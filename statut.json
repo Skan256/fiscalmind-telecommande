@@ -2,5 +2,26 @@
   "voulu": "eteint",
   "raison": "éteint à la demande jusqu'à 2026-12-14T23:00:00Z",
   "resultat": "éteint",
-  "verifie_le": "2026-12-14T14:06:57+00:00"
+  "verifie_le": "2026-12-14T14:06:57+00:00",
+  "credit": {
+    "mois": "2026-12",
+    "heures_coeur": 5.0,
+    "alerte": false,
+    "max": 120,
+    "seuil_arret": 110
+  },
+  "observation": {
+    "etat": "Shutdown",
+    "quand": "2026-12-14T14:17:02Z"
+  },
+  "historique": [
+    {
+      "quand": "2026-12-14T15:06:37Z",
+      "evenement": "éteint"
+    },
+    {
+      "quand": "2026-12-14T13:59:50Z",
+      "evenement": "en ligne"
+    }
+  ]
 }

@@ -32,6 +32,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CODESPACE_TOKEN }}
           CODESPACE: ${{ vars.CODESPACE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          URL_APP: https://skan256.github.io/fiscalmind-telecommande/
         run: |
           git pull --ff-only origin main
           python pilote.py
@@ -45,13 +47,13 @@ jobs:
                                  capture_output=True, text=True).stdout)
           except Exception:
               vieux = {}
-          cle = lambda s: {k: s.get(k) for k in ("voulu", "raison", "resultat")}
-          open(".changement", "w").write("oui" if cle(neuf) != cle(vieux) else "non")
+          sans_date = lambda s: {k: v for k, v in s.items() if k != "verifie_le"}
+          open(".changement", "w").write("oui" if sans_date(neuf) != sans_date(vieux) else "non")
           EOF
           if [ "$(cat .changement)" = "oui" ]; then
             git config user.name "pilote"
             git config user.email "pilote@users.noreply.github.com"
             git add statut.json
             git commit -m "statut : $(python -c 'import json;print(json.load(open("statut.json"))["resultat"])')"
-            git pull --rebase origin main && git push origin HEAD:main
+            for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 3; done
           fi
