@@ -1,20 +1,25 @@
 {
-  "voulu": "allume",
-  "raison": "allumé à la demande jusqu'à 2026-12-14T23:18:52Z",
-  "resultat": "en ligne",
-  "verifie_le": "2026-12-14T21:19:10Z",
+  "voulu": "eteint",
+  "raison": "éteint à la demande jusqu'à 2026-12-15T23:00:00Z",
+  "resultat": "éteint",
+  "verifie_le": "2026-12-15T09:47:25Z",
   "credit": {
     "mois": "2026-12",
-    "heures_coeur": 11.98,
+    "heures_coeur": 61.86,
     "alerte": false,
     "max": 120,
     "seuil_arret": 110
   },
   "observation": {
-    "etat": "Available",
-    "quand": "2026-12-14T21:19:10Z"
+    "etat": "Shutdown",
+    "quand": "2026-12-15T09:47:24Z"
   },
   "historique": [
+    {
+      "quand": "2026-12-15T09:47:25Z",
+      "evenement": "éteint",
+      "duree_min": 779
+    },
     {
       "quand": "2026-12-14T20:47:59Z",
       "evenement": "en ligne"
@@ -45,6 +50,5 @@
       "quand": "2026-12-14T13:59:50Z",
       "evenement": "en ligne"
     }
-  ],
-  "en_ligne_depuis": "2026-12-14T20:47:59Z"
+  ]
 }
