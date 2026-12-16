@@ -1,8 +1,8 @@
 {
   "voulu": "eteint",
-  "raison": "éteint à la demande jusqu'à 2026-12-15T23:00:00Z",
-  "resultat": "éteint par le pilote",
-  "verifie_le": "2026-12-15T13:43:04Z",
+  "raison": "aucune plage active ni demande en cours",
+  "resultat": "éteint",
+  "verifie_le": "2026-12-16T04:57:55Z",
   "credit": {
     "mois": "2026-12",
     "heures_coeur": 77.5,
@@ -11,8 +11,8 @@
     "seuil_arret": 110
   },
   "observation": {
-    "etat": "ShuttingDown",
-    "quand": "2026-12-15T13:43:04Z"
+    "etat": "Shutdown",
+    "quand": "2026-12-16T04:57:53Z"
   },
   "historique": [
     {
